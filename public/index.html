@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guidance | Tezos Analytics</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <h1>Guidance</h1>
+        <p>Unified Tezos intelligence layer combining TzKT scans, Objkt deep signals, CoinGecko pricing, and local analytics.</p>
+      </div>
+      <div class="actions">
+        <button id="syncAllBtn" class="primary">Sync All</button>
+        <button id="syncTzktBtn">Sync TzKT 24h</button>
+        <button id="syncObjktBtn">Sync Objkt 24h</button>
+        <button id="syncCoingeckoBtn">Sync XTZ History</button>
+        <button id="importBtn" class="warning">Import Existing DBs</button>
+        <button id="rebuildCreatorsBtn">Rebuild Creator Scores</button>
+        <button id="refreshLabelsBtn">Refresh Labels</button>
+        <button id="rebuildChunksBtn">Rebuild Chunks</button>
+        <button id="retentionBtn">Run Retention</button>
+        <button id="schedulerSyncBtn">Run Scheduler Sync</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="status" class="status">Ready.</section>
+
+      <section class="window-controls">
+        <label for="windowSelect">Analytics Window</label>
+        <select id="windowSelect">
+          <option value="24h">24h</option>
+          <option value="48h">48h</option>
+          <option value="72h">72h</option>
+          <option value="96h">96h</option>
+          <option value="7d">7d</option>
+          <option value="14d">14d</option>
+          <option value="30d" selected>30d</option>
+          <option value="90d">90d</option>
+          <option value="6mo">6mo</option>
+          <option value="12mo">12mo</option>
+          <option value="36mo">36mo</option>
+          <option value="alltime">All Time</option>
+          <option value="custom">Custom Range</option>
+        </select>
+        <label for="windowStartInput">Start</label>
+        <input id="windowStartInput" type="date" />
+        <label for="windowEndInput">End</label>
+        <input id="windowEndInput" type="date" />
+        <button id="applyWindowBtn">Apply Window</button>
+      </section>
+
+      <nav class="tabs" id="tabs">
+        <button class="tab-btn active" data-tab="network">Network Health</button>
+        <button class="tab-btn" data-tab="nft">NFT Market</button>
+        <button class="tab-btn" data-tab="objkt">Objkt Focus</button>
+        <button class="tab-btn" data-tab="ops">Data Ops</button>
+      </nav>
+
+      <section class="tab-panel active" id="tab-network">
+        <section class="cards" id="overviewCards"></section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Daily Activity</h2>
+            <canvas id="dailyChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>XTZ Daily Average (USD)</h2>
+            <canvas id="xtzPriceChart"></canvas>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Network Health (Active Wallets / TX)</h2>
+            <canvas id="networkHealthChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>CEX-Funded Buyers</h2>
+            <canvas id="cexChart"></canvas>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Insights</h2>
+            <div id="insightsBox" class="list-box"></div>
+          </article>
+          <article class="panel">
+            <h2>Network Summary</h2>
+            <pre id="networkSummaryBox"></pre>
+          </article>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-nft">
+        <section class="grid">
+          <article class="panel">
+            <h2>Marketplace Role Activity</h2>
+            <canvas id="marketChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>Resale Rate</h2>
+            <canvas id="resaleChart"></canvas>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Top Creators by Score</h2>
+            <canvas id="creatorChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>Estimated Marketplace Fees</h2>
+            <canvas id="feeChart"></canvas>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Primary vs Secondary (Count & Volume)</h2>
+            <canvas id="primarySecondaryChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>Score Methodology</h2>
+            <pre id="scoreMethodBox"></pre>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>NFT Market Summary</h2>
+            <pre id="nftSummaryBox"></pre>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Wallet Perspective (Creator / Collector / Holder)</h2>
+            <div class="inline-form">
+              <input id="walletAddressInput" type="text" placeholder="tz1... or KT1..." />
+              <button id="loadWalletBtn">Load Wallet</button>
+            </div>
+            <canvas id="walletRoleChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>Wallet Context Summary</h2>
+            <pre id="walletSummaryBox"></pre>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Wallet Daily Role Activity</h2>
+            <canvas id="walletTimelineChart"></canvas>
+          </article>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-objkt">
+        <section class="grid">
+          <article class="panel">
+            <h2>Objkt Daily Volume/Sales</h2>
+            <canvas id="objktDailyChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>Objkt Top Creators</h2>
+            <canvas id="objktCreatorChart"></canvas>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Objkt Top Collections</h2>
+            <canvas id="objktCollectionChart"></canvas>
+          </article>
+          <article class="panel">
+            <h2>Marketplace Share</h2>
+            <canvas id="objktMarketShareChart"></canvas>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Objkt Summary</h2>
+            <pre id="objktSummaryBox"></pre>
+          </article>
+          <article class="panel">
+            <h2>Creator Flow (Top)</h2>
+            <pre id="creatorFlowBox"></pre>
+          </article>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-ops">
+        <section class="grid">
+          <article class="panel">
+            <h2>Daily Data Completeness</h2>
+            <canvas id="completenessChart"></canvas>
+            <pre id="completenessSummaryBox"></pre>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Recent Sync Runs</h2>
+            <pre id="runsBox"></pre>
+          </article>
+          <article class="panel">
+            <h2>Scheduler Status</h2>
+            <pre id="schedulerBox"></pre>
+          </article>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Import Source Inventory</h2>
+            <pre id="importInspectBox"></pre>
+          </article>
+          <article class="panel">
+            <h2>Database & Data Ops</h2>
+            <pre id="dataOpsBox"></pre>
+          </article>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
